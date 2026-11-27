@@ -10,6 +10,7 @@ import logging
 from typing import Dict, Any, List
 from mcp_server.k8s_client import KubernetesClusterClient
 from mcp_server.tf_state_parser import TerraformStateParser
+from mcp_server.kql_executor import KQLExecutor
 from mcp_server.schemas import (
     JSONRPCRequest,
     JSONRPCResponse,
@@ -26,6 +27,7 @@ logger = logging.getLogger("MCP-Server")
 
 k8s_client = KubernetesClusterClient()
 tf_parser = TerraformStateParser()
+kql_executor = KQLExecutor()
 
 TOOLS_REGISTRY = [
     {
@@ -86,13 +88,8 @@ def handle_terraform_detect_state_drift(args: Dict[str, Any]) -> Dict[str, Any]:
 
 def handle_azure_query_telemetry(args: Dict[str, Any]) -> Dict[str, Any]:
     query = args.get("query", "")
-    return {
-        "records_matched": 42,
-        "sample": [
-            {"Timestamp": "2026-11-02T18:45:00Z", "Level": "ERROR", "Message": "java.lang.OutOfMemoryError: Java heap space"}
-        ],
-        "executed_kql": query
-    }
+    timespan = args.get("timespan", "PT1H")
+    return kql_executor.execute_query(query, timespan)
 
 TOOL_HANDLERS = {
     "k8s_get_cluster_health": handle_k8s_get_cluster_health,
