@@ -91,8 +91,23 @@ python cli.py
 
 ### 3. Start Standalone MCP Server (JSON-RPC)
 ```bash
+# Standard I/O Transport
 python mcp_server/server.py
+
+# Server-Sent Events (SSE) HTTP Transport
+python mcp_server/sse_transport.py
 ```
+
+### 4. Execute Automated Test Suite
+```bash
+python -m unittest discover tests -v
+```
+
+---
+
+## 📖 Architecture Guides & Protocol Specifications
+
+- [Model Context Protocol (MCP) Technical Specification](docs/mcp-protocol-specification.md)
 
 ---
 
