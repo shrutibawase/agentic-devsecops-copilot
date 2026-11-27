@@ -8,9 +8,12 @@ import sys
 import json
 import logging
 from typing import Dict, Any, List
+from mcp_server.k8s_client import KubernetesClusterClient
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("MCP-Server")
+
+k8s_client = KubernetesClusterClient()
 
 TOOLS_REGISTRY = [
     {
@@ -58,30 +61,12 @@ TOOLS_REGISTRY = [
 ]
 
 def handle_k8s_get_cluster_health(args: Dict[str, Any]) -> Dict[str, Any]:
-    return {
-        "status": "healthy",
-        "nodes_ready": 8,
-        "nodes_total": 8,
-        "cpu_utilization_percent": 64.2,
-        "memory_utilization_percent": 78.5,
-        "active_alerts": ["PodHighRestartCount in namespace: payment-tier"]
-    }
+    namespace = args.get("namespace", "default")
+    return k8s_client.get_cluster_health(namespace)
 
 def handle_k8s_get_pod_anomalies(args: Dict[str, Any]) -> Dict[str, Any]:
-    return {
-        "anomalous_pods": [
-            {
-                "pod_name": "payment-api-7b8f99cb6d-92xk4",
-                "namespace": "payment-tier",
-                "status": "CrashLoopBackOff",
-                "restart_count": 14,
-                "exit_code": 137,
-                "reason": "OOMKilled",
-                "memory_limit": "512Mi",
-                "suggested_fix": "Increase memory request to 1Gi and limit to 2Gi in values.yaml"
-            }
-        ]
-    }
+    namespace = args.get("namespace", "all")
+    return {"anomalous_pods": k8s_client.get_pod_anomalies(namespace)}
 
 def handle_terraform_detect_state_drift(args: Dict[str, Any]) -> Dict[str, Any]:
     return {
