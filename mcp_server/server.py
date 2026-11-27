@@ -9,6 +9,16 @@ import json
 import logging
 from typing import Dict, Any, List
 from mcp_server.k8s_client import KubernetesClusterClient
+from mcp_server.schemas import (
+    JSONRPCRequest,
+    JSONRPCResponse,
+    JSONRPCError,
+    PARSE_ERROR,
+    INVALID_REQUEST,
+    METHOD_NOT_FOUND,
+    INVALID_PARAMS,
+    INTERNAL_ERROR
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("MCP-Server")
@@ -94,47 +104,53 @@ TOOL_HANDLERS = {
     "azure_query_telemetry": handle_azure_query_telemetry
 }
 
-def process_mcp_request(req: Dict[str, Any]) -> Dict[str, Any]:
-    method = req.get("method")
-    req_id = req.get("id")
+def process_mcp_request(req_data: Dict[str, Any]) -> Dict[str, Any]:
+    try:
+        req = JSONRPCRequest.from_dict(req_data)
+    except Exception as e:
+        return JSONRPCResponse(
+            id=req_data.get("id") if isinstance(req_data, dict) else None,
+            error=JSONRPCError(code=INVALID_REQUEST, message=str(e))
+        ).to_dict()
 
-    if method == "tools/list":
-        return {
-            "jsonrpc": "2.0",
-            "id": req_id,
-            "result": {"tools": TOOLS_REGISTRY}
-        }
-    elif method == "tools/call":
-        params = req.get("params", {})
+    if req.method == "tools/list":
+        return JSONRPCResponse(
+            id=req.id,
+            result={"tools": TOOLS_REGISTRY}
+        ).to_dict()
+    elif req.method == "tools/call":
+        params = req.params or {}
         tool_name = params.get("name")
         arguments = params.get("arguments", {})
+
+        if not tool_name:
+            return JSONRPCResponse(
+                id=req.id,
+                error=JSONRPCError(code=INVALID_PARAMS, message="Missing 'name' in tool call params")
+            ).to_dict()
 
         if tool_name in TOOL_HANDLERS:
             try:
                 res = TOOL_HANDLERS[tool_name](arguments)
-                return {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": {"content": [{"type": "text", "text": json.dumps(res, indent=2)}]}
-                }
+                return JSONRPCResponse(
+                    id=req.id,
+                    result={"content": [{"type": "text", "text": json.dumps(res, indent=2)}]}
+                ).to_dict()
             except Exception as e:
-                return {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "error": {"code": -32603, "message": str(e)}
-                }
+                return JSONRPCResponse(
+                    id=req.id,
+                    error=JSONRPCError(code=INTERNAL_ERROR, message=str(e))
+                ).to_dict()
         else:
-            return {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "error": {"code": -32601, "message": f"Unknown tool: {tool_name}"}
-            }
+            return JSONRPCResponse(
+                id=req.id,
+                error=JSONRPCError(code=METHOD_NOT_FOUND, message=f"Unknown tool: {tool_name}")
+            ).to_dict()
     else:
-        return {
-            "jsonrpc": "2.0",
-            "id": req_id,
-            "error": {"code": -32600, "message": f"Unsupported method: {method}"}
-        }
+        return JSONRPCResponse(
+            id=req.id,
+            error=JSONRPCError(code=METHOD_NOT_FOUND, message=f"Unsupported method: {req.method}")
+        ).to_dict()
 
 if __name__ == "__main__":
     logger.info("Starting Model Context Protocol (MCP) Infrastructure Server...")
