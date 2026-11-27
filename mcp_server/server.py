@@ -9,6 +9,7 @@ import json
 import logging
 from typing import Dict, Any, List
 from mcp_server.k8s_client import KubernetesClusterClient
+from mcp_server.tf_state_parser import TerraformStateParser
 from mcp_server.schemas import (
     JSONRPCRequest,
     JSONRPCResponse,
@@ -24,6 +25,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger("MCP-Server")
 
 k8s_client = KubernetesClusterClient()
+tf_parser = TerraformStateParser()
 
 TOOLS_REGISTRY = [
     {
@@ -79,13 +81,8 @@ def handle_k8s_get_pod_anomalies(args: Dict[str, Any]) -> Dict[str, Any]:
     return {"anomalous_pods": k8s_client.get_pod_anomalies(namespace)}
 
 def handle_terraform_detect_state_drift(args: Dict[str, Any]) -> Dict[str, Any]:
-    return {
-        "drift_detected": True,
-        "resource": "azurerm_network_security_rule.allow_ssh",
-        "expected_state": "Deny",
-        "actual_live_state": "Allow",
-        "remediation": "Restore IaC baseline via terraform apply -auto-approve or trigger self-healer agent."
-    }
+    workspace = args.get("workspace", "prod")
+    return tf_parser.detect_drift(workspace)
 
 def handle_azure_query_telemetry(args: Dict[str, Any]) -> Dict[str, Any]:
     query = args.get("query", "")
