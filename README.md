@@ -73,8 +73,11 @@ flowchart TB
    - Parses OOMKilled, CrashLoopBackOff, or configuration drifts.
    - Automatically generates a git patch diff modifying Helm `values.yaml` or Terraform files.
    - Creates a pull request with an audit trail, requiring human senior architect approval before merging.
-4. **LLMOps Gateway with Zero-Leakage PII Redaction**:
-   - Automatically masks passwords, API keys, JWT tokens, IP addresses, and Azure connection strings prior to LLM submission.
+4. **Zero-Trust LLMOps Security Gateway**:
+   - **Multi-Tier Secret Scrubber**: Masks private keys, Azure connection strings, GitHub tokens, AWS keys, JWTs, and IPs.
+   - **Token Bucket Rate Limiting**: Enforces strict Tokens-Per-Minute (TPM) and Requests-Per-Minute (RPM) quotas with 429 backoff.
+   - **FinOps Cost Accounting**: Computes real-time inference costs across GPT-4o, Claude 3.5 Sonnet, and Gemini 1.5 Pro.
+   - **Tamper-Evident Audit Ledger**: SHA-256 hash chained cryptographic ledger meeting SOC 2 and ISO/IEC 27001 audit standards.
 
 ---
 
@@ -112,6 +115,7 @@ python -m unittest discover tests -v
 
 - [Model Context Protocol (MCP) Technical Specification](docs/mcp-protocol-specification.md)
 - [Enterprise SRE RAG Architecture & Hybrid Retrieval Guide](docs/rag-architecture-guide.md)
+- [Zero-Trust LLMOps Security Gateway & Audit Guide](docs/llmops-security-gateway-guide.md)
 
 ---
 
