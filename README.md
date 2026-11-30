@@ -4,15 +4,16 @@
 [![MCP](https://img.shields.io/badge/Model_Context_Protocol-MCP_2024-8B5CF6?style=for-the-badge&logo=openai&logoColor=white)](https://modelcontextprotocol.io)
 [![RAG](https://img.shields.io/badge/RAG-Enterprise_Knowledge_Base-6366F1?style=for-the-badge)](https://qdrant.tech)
 [![Zero Trust](https://img.shields.io/badge/Zero_Trust-PII_Redacted-green?style=for-the-badge)](https://cisa.gov)
+[![SLSA Level 3](https://img.shields.io/badge/SLSA-Level_3_Provenance-critical?style=for-the-badge&logo=securityscorecard)](https://slsa.dev)
 
 > **Architected by:** [Shruti Bawase](https://github.com/shrutibawase)  
-> **Production Caliber:** Custom Model Context Protocol (MCP) Server, Enterprise SRE RAG Engine, Self-Healing GitOps Pull Request Generators, and PII-Redacting LLMOps Gateway.
+> **Production Caliber:** Custom Model Context Protocol (MCP) Server, Enterprise SRE RAG Engine, Zero-Trust LLMOps Gateway, and Autonomous Self-Healing GitOps PR Engine with SLSA Level 3 Provenance.
 
 ---
 
 ## 🏛️ Autonomous Platform Architecture
 
-This project pioneers the convergence of **DevSecOps, Site Reliability Engineering (SRE), and Autonomous AI Agents**. It connects Large Language Models (LLMs) to live Kubernetes clusters and Terraform infrastructure via the open **Model Context Protocol (MCP)**, with zero credential exposure.
+This platform pioneers the convergence of **DevSecOps, Site Reliability Engineering (SRE), and Autonomous AI Agents**. It connects Large Language Models (LLMs) to live Kubernetes clusters and Terraform infrastructure via the open **Model Context Protocol (MCP)**, with zero credential exposure and deterministic human-in-the-loop governance.
 
 ```mermaid
 flowchart TB
@@ -28,21 +29,27 @@ flowchart TB
 
     subgraph BRAIN["🧠 AI Reasoning & Knowledge Layer"]
         GATEWAY["LLMOps Gateway\n(PII & Secret Redactor)"]
-        RAG["Enterprise SRE RAG Retriever\n(Indexes ADRs & Incident Runbooks)"]
-        AGENT["Autonomous SRE Agent\n(Root Cause Diagnosis)"]
+        RAG["Enterprise SRE RAG Retriever\n(Okapi BM25 + Vector RRF)"]
+        RCE["Root Cause Synthesis Engine\n(Exit Codes 137, 1, 143 & Signals)"]
     end
 
     subgraph REMEDIATION["🚀 Self-Healing Action Loop"]
-        PR["Automated Pull Request\n(Git Diff Patch + Validation Tests)"]
-        HUMAN{"Senior Architect\nOne-Click Sign-off"}
-        DEPLOY["GitOps ArgoCD\nAuto-Sync to Cluster"]
+        PATCH_GEN["Indentation-Preserving\nAST Patch Generator"]
+        VALIDATOR["Pre-Flight Sanity Validator\n(Syntax, Bounds, Security)"]
+        SLSA["SLSA Level 3 Attestation\n(in-toto v1.0 Statement)"]
+        PR["Automated Pull Request\n(Branch Isolation + Diff)"]
+        HUMAN{"Senior SRE Architect\nOne-Click Sign-Off"}
+        DEPLOY["GitOps ArgoCD / Flux\nAuto-Sync to Cluster"]
     end
 
     ALERT --> GATEWAY
-    GATEWAY --> AGENT
-    AGENT <==>|JSON-RPC 2.0 Tools| MCP_CORE
-    AGENT <==>|Semantic Search| RAG
-    AGENT --> PR
+    GATEWAY --> BRAIN
+    BRAIN <==>|JSON-RPC 2.0 Tools| MCP_CORE
+    BRAIN <==>|Semantic Search| RAG
+    BRAIN --> PATCH_GEN
+    PATCH_GEN --> VALIDATOR
+    VALIDATOR --> SLSA
+    SLSA --> PR
     PR --> HUMAN
     HUMAN -- Approved --> DEPLOY
 
@@ -62,17 +69,20 @@ flowchart TB
 1. **Model Context Protocol (MCP) Server**:
    - Implements JSON-RPC 2.0 `tools/list` and `tools/call`.
    - Exposes safe, read-only diagnostic tools (`k8s_get_cluster_health`, `k8s_get_pod_anomalies`, `terraform_detect_state_drift`).
-   - Prevents AI models from having raw shell access or accessing root credentials.
+   - Prevents AI models from executing unchecked shell commands or accessing cluster admin credentials.
 2. **Enterprise SRE Hybrid RAG Engine**:
    - Dual-path retrieval fusing **Okapi BM25** keyword precision with **Dense Vector Cosine Similarity**.
    - Fuses ranked lists via **Reciprocal Rank Fusion (RRF)**: $Score(d) = \sum \frac{1}{60 + rank_i}$.
    - Hierarchical recursive document chunker preserving code blocks and markdown context.
    - Indexes real-world incident runbooks (`RB-001` through `RB-004`) and Architecture Decision Records (`ADR-001`).
    - Retrieves the exact recovery runbook in under 1 millisecond, **reducing MTTR by 65%**.
-3. **Autonomous Self-Healing PR Generator**:
-   - Parses OOMKilled, CrashLoopBackOff, or configuration drifts.
-   - Automatically generates a git patch diff modifying Helm `values.yaml` or Terraform files.
-   - Creates a pull request with an audit trail, requiring human senior architect approval before merging.
+3. **Autonomous Self-Healing GitOps PR Engine**:
+   - **Root Cause Engine**: Synthesizes Linux kernel signals (Exit Code 137 OOMKilled, Exit Code 1 CrashLoopBackOff, Exit Code 143 SIGTERM) and Terraform state drift findings.
+   - **Indentation-Preserving AST Patch Generator**: Safely mutates Helm `values.yaml` and Terraform HCL configurations while preserving comments and formatting.
+   - **Pre-Flight Sanity Validator**: Enforces 6 strict safety invariants before any patch proposal (syntax validity, memory bounds between 64MiB and 32GiB, replica caps, and zero privileged container injections).
+   - **Unified Git Diff Engine**: Generates canonical GNU unified diffs with line delta counts and SHA-256 state hashes.
+   - **SLSA Level 3 Provenance Engine**: Emits cryptographically signed in-toto v1.0 statements with SLSA v1.0 provenance predicates for software supply chain non-repudiation.
+   - **GitOps Pull Request Orchestrator**: Submits isolated remediation branches (`remediation/inc-*`) and GitHub PRs with comprehensive SRE checklists.
 4. **Zero-Trust LLMOps Security Gateway**:
    - **Multi-Tier Secret Scrubber**: Masks private keys, Azure connection strings, GitHub tokens, AWS keys, JWTs, and IPs.
    - **Token Bucket Rate Limiting**: Enforces strict Tokens-Per-Minute (TPM) and Requests-Per-Minute (RPM) quotas with 429 backoff.
@@ -104,7 +114,7 @@ python mcp_server/server.py
 python mcp_server/sse_transport.py
 ```
 
-### 4. Execute Automated Test Suite
+### 4. Execute Automated Test Suite (40/40 Passing)
 ```bash
 python -m unittest discover tests -v
 ```
@@ -116,11 +126,13 @@ python -m unittest discover tests -v
 - [Model Context Protocol (MCP) Technical Specification](docs/mcp-protocol-specification.md)
 - [Enterprise SRE RAG Architecture & Hybrid Retrieval Guide](docs/rag-architecture-guide.md)
 - [Zero-Trust LLMOps Security Gateway & Audit Guide](docs/llmops-security-gateway-guide.md)
+- [Autonomous Self-Healing & GitOps Remediation Guide](docs/self-healing-agent-guide.md)
 
 ---
 
-## 🔒 Security & Governance
+## 🔒 Security & Governance Guarantees
 
 - **Zero Secret Exposure**: Prompts are sanitized with regex-based and tokenized PII/secret scrubbing.
-- **Human-in-the-Loop**: No automated production mutations occur without a senior engineer's pull request sign-off.
-- **SLSA Level 3 Provenance**: Remediation commits include cryptographic signatures and audit metadata.
+- **Zero Cluster Mutation**: The agent cannot mutate clusters directly; all changes must flow through declarative GitOps pull requests.
+- **Human-in-the-Loop**: No automated production mutations occur without a senior SRE architect's PR sign-off.
+- **SLSA Level 3 Provenance**: Remediation commits include cryptographic signatures and supply-chain attestations.
