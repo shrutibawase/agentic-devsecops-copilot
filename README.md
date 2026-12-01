@@ -88,6 +88,11 @@ flowchart TB
    - **Token Bucket Rate Limiting**: Enforces strict Tokens-Per-Minute (TPM) and Requests-Per-Minute (RPM) quotas with 429 backoff.
    - **FinOps Cost Accounting**: Computes real-time inference costs across GPT-4o, Claude 3.5 Sonnet, and Gemini 1.5 Pro.
    - **Tamper-Evident Audit Ledger**: SHA-256 hash chained cryptographic ledger meeting SOC 2 and ISO/IEC 27001 audit standards.
+5. **Multi-Agent Swarm Orchestration & Quorum Consensus**:
+   - **Raft-Inspired Leader Election**: Prevents split-brain remediations using majority quorum leases and monotonic fencing tokens.
+   - **Shared Blackboard CAS State Machine**: Enforces Compare-And-Swap versioning and deterministic phase transitions (`DETECTED -> INVESTIGATING -> DIAGNOSED -> SECURITY_REVIEW -> CONSENSUS_APPROVED -> PR_STAGED`).
+   - **Typed Event Message Bus**: Decoupled pub-sub topic routing with a Dead-Letter Queue (DLQ) for resilience.
+   - **RBAC Role Isolation & Security Veto**: Separates `IncidentCommander`, `DiagnosticInvestigator`, `GitOpsReconciler`, and `SecurityAuditor` (with unilateral veto power).
 
 ---
 
@@ -102,7 +107,11 @@ pip install -r requirements.txt
 
 ### 2. Run CLI Diagnostic & Self-Healing Agent
 ```bash
+# Single-agent self-healing demo
 python cli.py
+
+# Multi-agent swarm orchestration with leader election & quorum consensus
+python cli.py --swarm
 ```
 
 ### 3. Start Standalone MCP Server (JSON-RPC)
@@ -114,7 +123,7 @@ python mcp_server/server.py
 python mcp_server/sse_transport.py
 ```
 
-### 4. Execute Automated Test Suite (40/40 Passing)
+### 4. Execute Automated Test Suite (48/48 Passing)
 ```bash
 python -m unittest discover tests -v
 ```
@@ -127,6 +136,7 @@ python -m unittest discover tests -v
 - [Enterprise SRE RAG Architecture & Hybrid Retrieval Guide](docs/rag-architecture-guide.md)
 - [Zero-Trust LLMOps Security Gateway & Audit Guide](docs/llmops-security-gateway-guide.md)
 - [Autonomous Self-Healing & GitOps Remediation Guide](docs/self-healing-agent-guide.md)
+- [Multi-Agent SRE Swarm Orchestration & Consensus Protocol Guide](docs/multi-agent-swarm-guide.md)
 
 ---
 

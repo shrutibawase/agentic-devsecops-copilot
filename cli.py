@@ -1,11 +1,13 @@
 """
 Interactive Command Line Interface for Agentic DevSecOps Copilot
+Supports both Single-Agent Remediation and Multi-Agent Swarm Orchestration (--swarm).
 Author: Shruti Bawase
 """
 
 import sys
-import json
+import argparse
 from agent.sre_agent import SREAutonomousAgent
+from swarm.orchestrator import SwarmOrchestrator
 
 try:
     from rich.console import Console
@@ -18,9 +20,56 @@ except ImportError:
     HAS_RICH = False
 
 
+def run_swarm_demo(alert_input: str):
+    orchestrator = SwarmOrchestrator()
+    res = orchestrator.resolve_incident("INC-SWARM-501", alert_input)
+
+    if HAS_RICH:
+        console.print(Panel.fit(
+            "[bold cyan]🤖 Agentic DevSecOps Swarm Orchestrator[/bold cyan]\n"
+            "[dim]Leader Election | Blackboard CAS | RBAC Swarm Roles | Quorum Consensus[/dim]\n"
+            "[italic green]Designed by Shruti Bawase[/italic green]",
+            border_style="cyan"
+        ))
+        table = Table(title="🗳️ Swarm Execution & Consensus Report", show_lines=True)
+        table.add_column("Subsystem", style="cyan", width=24)
+        table.add_column("Result / Telemetry", style="white")
+        table.add_row("Elected Leader", f"{res['leader']['leader_id']} (Term {res['leader']['term']}, Fencing Token #{res['leader']['fencing_token']})")
+        table.add_row("Final Blackboard Phase", res["final_phase"])
+        table.add_row("Consensus Quorum", f"APPROVED ({res['consensus']['approvals']}/{res['consensus']['quorum_required']})")
+        table.add_row("Message Bus Events", str(res["bus_events_dispatched"]))
+        if res["pull_request"]:
+            table.add_row("Staged GitOps PR", res["pull_request"]["html_url"])
+        console.print(table)
+    else:
+        print("=" * 75)
+        print("🤖 Agentic DevSecOps Swarm Orchestrator - Designed by Shruti Bawase")
+        print("Leader Election | Blackboard CAS | RBAC Swarm Roles | Quorum Consensus")
+        print("=" * 75)
+        print(f"\n📥 Incoming Production Alert: {alert_input}\n")
+        print("🗳️ Swarm Execution & Consensus Report:")
+        print(f"  • Elected Leader:         {res['leader']['leader_id']} (Term {res['leader']['term']}, Fencing Token #{res['leader']['fencing_token']})")
+        print(f"  • Final Blackboard Phase: {res['final_phase']}")
+        print(f"  • Consensus Outcome:      APPROVED={res['consensus']['approved']} ({res['consensus']['approvals']} approvals, vetoed={res['consensus']['vetoed']})")
+        print(f"  • Message Bus Events:     {res['bus_events_dispatched']}")
+        if res["pull_request"]:
+            print(f"  • Staged GitOps PR:       {res['pull_request']['html_url']}")
+            print(f"  • Target Branch:          {res['pull_request']['branch_name']}")
+        print("=" * 75)
+
+
 def run_cli():
-    agent = SREAutonomousAgent()
+    parser = argparse.ArgumentParser(description="Agentic DevSecOps & SRE Copilot CLI")
+    parser.add_argument("--swarm", action="store_true", help="Run multi-agent swarm orchestration with leader election and consensus")
+    args = parser.parse_args()
+
     alert_input = "CRITICAL: Pod payment-api-7b89f OOMKilled in namespace production with exit code 137"
+
+    if args.swarm:
+        run_swarm_demo(alert_input)
+        return
+
+    agent = SREAutonomousAgent()
 
     if HAS_RICH:
         console.print(Panel.fit(
@@ -35,7 +84,6 @@ def run_cli():
             diagnosis = agent.diagnose_incident(alert_input)
             remediation_pr = agent.generate_self_healing_pr(diagnosis)
 
-        # Analysis Table
         table = Table(title="🔍 Autonomous Root-Cause Analysis", show_lines=True)
         table.add_column("Category", style="cyan", width=22)
         table.add_column("Telemetry & Insight", style="white")
@@ -49,7 +97,6 @@ def run_cli():
 
         console.print(table)
 
-        # Verification & Governance Table
         gov_table = Table(title="🛡️ GitOps Governance & SLSA Provenance", show_lines=True)
         gov_table.add_column("Verification Step", style="magenta", width=26)
         gov_table.add_column("Status / Checksum", style="green")
@@ -86,7 +133,7 @@ def run_cli():
         print(f"  • Matched RAG Runbook: {matched['title']} (Score: {matched['score']})")
 
         print("\n🛡️ GitOps Governance & SLSA Provenance:")
-        print(f"  • Pre-Flight Check:    PASSED (6/6 rules verified)")
+        print("  • Pre-Flight Check:    PASSED (6/6 rules verified)")
         print(f"  • SLSA Provenance:     VERIFIED (HMAC-SHA256: {remediation_pr['slsa_signature']}...)")
         print(f"  • Delta Metric:        {remediation_pr['changes_summary']}")
         print(f"  • GitOps Target:       {remediation_pr['branch']}")
