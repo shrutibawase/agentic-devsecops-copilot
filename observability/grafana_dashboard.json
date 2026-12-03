@@ -1,0 +1,132 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": "-- Grafana --",
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "short"
+        }
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "sum by (category, outcome) (rate(copilot_incidents_total[5m]))",
+          "legendFormat": "{{category}} - {{outcome}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Autonomous Incidents Remediated (Rate)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "unit": "s"
+        }
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "id": 2,
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(copilot_remediation_latency_seconds_bucket[5m])) by (le, category))",
+          "legendFormat": "p95 MTTR ({{category}})",
+          "refId": "A"
+        }
+      ],
+      "title": "End-to-End MTTR Latency (P95)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "unit": "none"
+        }
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "copilot_swarm_leader_term",
+          "legendFormat": "Active Leader Term",
+          "refId": "A"
+        }
+      ],
+      "title": "Swarm Raft-Style Leader Election Term",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "short"
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "id": 4,
+      "targets": [
+        {
+          "expr": "sum by (role, decision) (copilot_swarm_consensus_votes_total)",
+          "legendFormat": "{{role}} -> {{decision}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Swarm Consensus Votes (Approvals vs Security Vetoes)",
+      "type": "barchart"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "short"
+        }
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "id": 5,
+      "targets": [
+        {
+          "expr": "sum by (secret_type) (copilot_gateway_secrets_redacted_total)",
+          "legendFormat": "{{secret_type}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Zero-Trust LLMOps Gateway PII & Secret Redactions",
+      "type": "piechart"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["sre", "devsecops", "copilot", "prometheus"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "title": "Agentic DevSecOps & SRE Copilot - Enterprise Operations",
+  "uid": "sre-copilot-obs-v1",
+  "version": 1
+}
