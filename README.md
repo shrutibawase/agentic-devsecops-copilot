@@ -93,6 +93,11 @@ flowchart TB
    - **Shared Blackboard CAS State Machine**: Enforces Compare-And-Swap versioning and deterministic phase transitions (`DETECTED -> INVESTIGATING -> DIAGNOSED -> SECURITY_REVIEW -> CONSENSUS_APPROVED -> PR_STAGED`).
    - **Typed Event Message Bus**: Decoupled pub-sub topic routing with a Dead-Letter Queue (DLQ) for resilience.
    - **RBAC Role Isolation & Security Veto**: Separates `IncidentCommander`, `DiagnosticInvestigator`, `GitOpsReconciler`, and `SecurityAuditor` (with unilateral veto power).
+6. **Enterprise Observability, Telemetry & Alerting**:
+   - **Prometheus Exporter (`/metrics`)**: Exposes MTTR latency histograms, incident outcome counters, leader term gauges, and consensus vote metrics.
+   - **W3C Distributed Tracing**: Correlates `traceparent` headers across webhook ingress, MCP tool calls, RAG retrieval, and swarm consensus spans.
+   - **Alertmanager & Azure Monitor Webhook Receiver**: HMAC-SHA256 authenticated `POST /webhook/alerts` endpoint auto-triggering swarm remediation.
+   - **Grafana SRE Dashboard**: Pre-built visual specification (`observability/grafana_dashboard.json`) tracking P95 MTTR and security vetoes.
 
 ---
 
@@ -123,7 +128,7 @@ python mcp_server/server.py
 python mcp_server/sse_transport.py
 ```
 
-### 4. Execute Automated Test Suite (48/48 Passing)
+### 4. Execute Automated Test Suite (53/53 Passing)
 ```bash
 python -m unittest discover tests -v
 ```
@@ -137,6 +142,7 @@ python -m unittest discover tests -v
 - [Zero-Trust LLMOps Security Gateway & Audit Guide](docs/llmops-security-gateway-guide.md)
 - [Autonomous Self-Healing & GitOps Remediation Guide](docs/self-healing-agent-guide.md)
 - [Multi-Agent SRE Swarm Orchestration & Consensus Protocol Guide](docs/multi-agent-swarm-guide.md)
+- [Enterprise Observability, Prometheus & Alertmanager Integration Guide](docs/observability-and-alerting-guide.md)
 
 ---
 
