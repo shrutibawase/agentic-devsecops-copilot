@@ -1,0 +1,18 @@
+apiVersion: v2
+name: devsecops-copilot
+description: Enterprise Helm Chart for the Agentic DevSecOps & SRE Copilot featuring MCP Server, Hybrid RAG, Zero-Trust LLMOps Gateway, and Multi-Agent Swarm Consensus.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - sre
+  - devsecops
+  - mcp
+  - gitops
+  - slsa
+  - prometheus
+maintainers:
+  - name: Shruti Bawase
+    email: shrutibawase01@gmail.com
+sources:
+  - https://github.com/shrutibawase/agentic-devsecops-copilot
