@@ -1,0 +1,64 @@
+# Local Multi-Container Stack for Agentic DevSecOps Copilot & Observability
+# Author: Shruti Bawase
+
+services:
+  copilot-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sre-copilot
+    restart: unless-stopped
+    ports:
+      - "9095:9095"
+    environment:
+      COPILOT_PORT: "9095"
+      WEBHOOK_SECRET: "${WEBHOOK_SECRET:-devsecops-local-webhook-secret}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9095/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - copilot-net
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: sre-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=7d"
+    depends_on:
+      copilot-service:
+        condition: service_healthy
+    networks:
+      - copilot-net
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: sre-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: "${GRAFANA_USER:-admin}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:-admin}"
+    depends_on:
+      - prometheus
+    networks:
+      - copilot-net
+
+networks:
+  copilot-net:
+    driver: bridge
