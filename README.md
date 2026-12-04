@@ -128,7 +128,16 @@ python mcp_server/server.py
 python mcp_server/sse_transport.py
 ```
 
-### 4. Execute Automated Test Suite (53/53 Passing)
+### 4. Launch Containerized Stack & Kubernetes Helm Deployment
+```bash
+# Local Docker Compose (Copilot + Prometheus + Grafana)
+docker compose up --build -d
+
+# Production Kubernetes via Enterprise Helm Chart
+helm upgrade --install devsecops-copilot ./charts/devsecops-copilot --namespace sre-ops --create-namespace
+```
+
+### 5. Execute Automated Unit & E2E Test Suite (56/56 Passing)
 ```bash
 python -m unittest discover tests -v
 ```
@@ -143,12 +152,18 @@ python -m unittest discover tests -v
 - [Autonomous Self-Healing & GitOps Remediation Guide](docs/self-healing-agent-guide.md)
 - [Multi-Agent SRE Swarm Orchestration & Consensus Protocol Guide](docs/multi-agent-swarm-guide.md)
 - [Enterprise Observability, Prometheus & Alertmanager Integration Guide](docs/observability-and-alerting-guide.md)
+- [Production Kubernetes, Docker & Helm Deployment Guide](docs/production-deployment-guide.md)
+- [Release Changelog (v1.0.0)](CHANGELOG.md)
 
 ---
 
 ## 🔒 Security & Governance Guarantees
 
 - **Zero Secret Exposure**: Prompts are sanitized with regex-based and tokenized PII/secret scrubbing.
-- **Zero Cluster Mutation**: The agent cannot mutate clusters directly; all changes must flow through declarative GitOps pull requests.
+- **Zero Cluster Mutation**: Strictly read-only Kubernetes RBAC (`get`, `list`, `watch`); all changes flow through declarative GitOps pull requests.
 - **Human-in-the-Loop**: No automated production mutations occur without a senior SRE architect's PR sign-off.
 - **SLSA Level 3 Provenance**: Remediation commits include cryptographic signatures and supply-chain attestations.
+
+---
+
+**Release Sign-Off:** `v1.0.0` Production Ready — Architected by [Shruti Bawase](https://github.com/shrutibawase)
