@@ -1,0 +1,38 @@
+{{- if .Values.serviceAccount.create -}}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "devsecops-copilot.serviceAccountName" . }}
+  labels:
+    {{- include "devsecops-copilot.labels" . | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "devsecops-copilot.fullname" . }}-readonly
+  labels:
+    {{- include "devsecops-copilot.labels" . | nindent 4 }}
+rules:
+  # Strict Zero-Mutation Guarantee: strictly read-only telemetry permissions
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "events", "nodes", "namespaces"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets", "statefulsets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "devsecops-copilot.fullname" . }}-readonly
+  labels:
+    {{- include "devsecops-copilot.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "devsecops-copilot.fullname" . }}-readonly
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "devsecops-copilot.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}
